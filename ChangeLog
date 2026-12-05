@@ -91,8 +91,8 @@ Bugs
 - composite: preserve `gs1_verify()` warning (if any)
 - GRIDMATRIX: fix byte latch 6 -> 7, & allowing more than one non-digit in
   numeral (both caused misencodation)
-- GRIDMATRIX/UPNQR: fix incorrect setting of default ECIs when have muliple segs
-  & data is in ECI 29 (GRIDMATRIX) or ECI 4 (UPNQR)
+- GRIDMATRIX/UPNQR: fix incorrect setting of default ECIs when have multiple
+  segs & data is in ECI 29 (GRIDMATRIX) or ECI 4 (UPNQR)
 - DOTCODE: fix not checking ECI on segs > 0 (MR #160, props Connor-Jay Dunn)
 - MAXICODE: do not span segments when counting digits/alphas even if no ECIs
   as current logic can't handle it (ticket #361, props Zhiyuan He)

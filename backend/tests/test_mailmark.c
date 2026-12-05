@@ -118,7 +118,7 @@ static void test_4s_input(const testCtx *const p_ctx) {
         /*  1*/ { "41038422416563762XY11      ", ZINT_ERROR_TOO_LONG, -1, -1, 1, "" },
         /*  2*/ { "4103842241656", ZINT_ERROR_TOO_LONG, -1, -1, 1, "" }, /* Too short (< 14) */
         /*  3*/ { "41038422416563", ZINT_ERROR_INVALID_DATA, -1, -1, 1, "" },
-        /*  4*/ { "41038422416563762xy11     ", 0, 3, 155, 0, "BWIPP: case sensitve" }, /* Case insensitive */
+        /*  4*/ { "41038422416563762xy11     ", 0, 3, 155, 0, "BWIPP: case sensitive" }, /* Case insensitive */
         /*  5*/ { "41038422416563762xy11    .", ZINT_ERROR_INVALID_DATA, -1, -1, 1, "" },
         /*  6*/ { "0100000000000AA000AA0A", 0, 3, 131, 1, "" }, /* Length 22, Mailmark C (2 digit chain id) */
         /*  7*/ { "5100000000000AA000AA0A", ZINT_ERROR_INVALID_DATA, -1, -1, 1, "" }, /* 1st char format 0-4 only */
