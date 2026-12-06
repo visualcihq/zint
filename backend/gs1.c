@@ -173,7 +173,7 @@ static int gs1_cset39(const unsigned char *data, int data_len, int offset, int m
     return 1;
 }
 
-/* Validate of character set 64 (GSCN 21-307 Figure 7.11-3) */
+/* Validate of character set 64 (GSCN 21-307 Figure 7.11-3, RFC 4648 Section 5 Table 2) */
 static int gs1_cset64(const unsigned char *data, int data_len, int offset, int min, int max, int *p_err_no,
             int *p_err_posn, char err_msg[50]) {
 
@@ -190,14 +190,19 @@ static int gs1_cset64(const unsigned char *data, int data_len, int offset, int m
             /* 0-9, A-Z, a-z and "-", "_" */
             if ((*d < '0' && *d != '-') || (*d > '9' && *d < 'A') || (*d > 'Z' && *d < 'a' && *d != '_')
                     || *d > 'z') {
-                /* One or two "="s can be used as padding to mod 3 length */
-                if (*d == '=' && (d + 1 == de || (d + 2 == de && *(d + 1) == '=')) && data_len % 3 == 0) {
+                /* One or two "="s can be used as padding to mod 4 length */
+                const int is_pad = *d == '=' && (d + 1 == de || (d + 2 == de && *(d + 1) == '='));
+                if (is_pad && !(data_len & 0x03)) {
                     break;
                 }
                 *p_err_no = 3;
                 *p_err_posn = (int) (d - data) + 1;
+                if (is_pad) {
+                    return gs1_err_msg_cpy_nochk(err_msg, "Invalid CSET 64 padding");
+                }
                 return gs1_err_msg_printf_nochk(err_msg, "Invalid CSET 64 character '%c'", *d);
             }
+            /* Note not checking that encoding is canonical (unlike GS1SE) */
         }
     }
 
