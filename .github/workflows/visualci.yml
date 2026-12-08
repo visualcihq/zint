@@ -1,0 +1,60 @@
+name: VisualCI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  outputs:
+    name: Test output files
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install libpng and the converters
+        run: sudo apt-get update && sudo apt-get install -y libpng-dev imagemagick librsvg2-bin ghostscript
+      - name: Build the tests
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DZINT_TEST=ON -DZINT_USE_QT=OFF -DZINT_USE_GS1SE=OFF
+          cmake --build build -j4
+      - name: Write each output file over its reference
+        # Generate mode (-g) runs the same encodings as the tests and saves what they draw
+        # in backend/tests/data, so VisualCI compares the outputs with the last approved ones.
+        continue-on-error: true
+        env:
+          CMAKE_CURRENT_SOURCE_DIR: ${{ github.workspace }}/backend/tests
+        run: |
+          mkdir -p out && cd out
+          for t in bmp gif pcx png print ps svg tif; do
+            echo "::group::test_$t"
+            ../build/backend/tests/test_$t -g > /dev/null || echo "test_$t exited with $?"
+            echo "::endgroup::"
+          done
+      - name: Convert them to images
+        run: |
+          cd backend/tests/data
+          out=$GITHUB_WORKSPACE/visualci-images
+          find bmp gif pcx png tif print -type f \( -name '*.bmp' -o -name '*.gif' -o -name '*.pcx' -o -name '*.png' -o -name '*.tif' \) | while read -r f; do
+            mkdir -p "$out/$(dirname "$f")"
+            # Barcodes are a few pixels per module: scale them up 4x without smoothing.
+            convert "$f[0]" -filter point -resize 400% "$out/$f.png"
+          done
+          find svg print -type f -name '*.svg' | while read -r f; do
+            mkdir -p "$out/$(dirname "$f")"
+            rsvg-convert -z 2 -b white "$f" -o "$out/$f.png"
+          done
+          find eps print -type f -name '*.eps' | while read -r f; do
+            mkdir -p "$out/$(dirname "$f")"
+            gs -q -dNOPAUSE -dBATCH -dSAFER -dEPSCrop -sDEVICE=pdfwrite -o "$out/$f.pdf" "$f"
+          done
+          find "$out" -type f | wc -l
+      - uses: DocSpring/visualci/clients/github-action@v0.2.44
+        with:
+          token: ${{ secrets.VISUALCI_TOKEN }}
+          upload: visualci-images
