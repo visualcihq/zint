@@ -1183,10 +1183,10 @@ static int qr_evaluate(const unsigned char *local, const int size) {
                     }
                     beforeCount++;
                 }
-                if (beforeCount == 4 && (y + 7 >= size || !local[(y + 7) * size + x])) { /* Need >= 1 light after */
+                if (beforeCount == 4) {
                     /* Pattern is preceded by light area 4 modules wide */
                     result += 40;
-                } else if (beforeCount) { /* Need >= 1 light before */
+                } else {
                     afterCount = 0;
                     for (a = y + 7; a <= y + 10; a++) {
                         if (a >= size) { /* Count > edge as whitespace */
@@ -1225,10 +1225,10 @@ static int qr_evaluate(const unsigned char *local, const int size) {
                     }
                     beforeCount++;
                 }
-                if (beforeCount == 4 && (x + 7 >= size || !local[r + x + 7])) { /* Need >= 1 light after */
+                if (beforeCount == 4) {
                     /* Pattern is preceded by light area 4 modules wide */
                     result += 40;
-                } else if (beforeCount) { /* Need >= 1 light before */
+                } else {
                     afterCount = 0;
                     for (a = x + 7; a <= x + 10; a++) {
                         if (a >= size) { /* Count > edge as whitespace */
